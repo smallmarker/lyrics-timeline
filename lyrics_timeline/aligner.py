@@ -185,7 +185,7 @@ def align_with_faster_whisper(
         audio_path,
         language=lang,
         word_timestamps=True,
-        vad_filter=True,
+        vad_filter=False,  # 歌曲音频禁用 VAD，背景音乐会被误判为非语音
     )
 
     duration = info.duration
