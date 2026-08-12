@@ -52,13 +52,17 @@ def generate_srt(lines: List[AlignedLine], min_duration: float = 0.5) -> str:
         start = line.start
         end = line.end
 
-        # 确保最少显示时长
+        # 避免与下一行重叠（优先于最小显示时长）
+        if i + 1 < len(lines) and end > lines[i + 1].start:
+            end = lines[i + 1].start - 0.05  # 留 50ms 间隔
+
+        # 确保最少显示时长（在 overlap 检查之后）
         if end - start < min_duration:
             end = start + min_duration
 
-        # 避免与下一行重叠
-        if i + 1 < len(lines) and end > lines[i + 1].start:
-            end = lines[i + 1].start - 0.05  # 留 50ms 间隔
+        # 最终安全保底：end 不能早于 start
+        if end < start:
+            end = start + min_duration
 
         idx = i + 1
         time_range = f"{format_srt_time(start)} --> {format_srt_time(end)}"
